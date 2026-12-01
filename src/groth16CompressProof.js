@@ -18,6 +18,9 @@ function boundedInteger(value, field, bits) {
   ) {
     throw new Error(`${field}: expected an integer string, bigint, or safe integer.`);
   }
+  if (typeof value === "string" && value.trim() === "") {
+    throw new Error(`${field}: expected an integer.`);
+  }
   let integer;
   try {
     integer = BigInt(value);

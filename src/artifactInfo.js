@@ -2,7 +2,11 @@
 import path from "path";
 import { resolveTemplatePath } from "./helpers.js";
 import { loadVerificationKey } from "./formats/index.js";
-import { assertPlonkPublicInputCount, assertTonBlsCurve } from "./limits.js";
+import {
+  assertPlonkPublicInputCount,
+  assertTonBlsCurve,
+  MAX_JSON_NUMERIC_STRING_LENGTH,
+} from "./limits.js";
 import { defaultTemplatesDir } from "./templateResolver.js";
 
 function check(name, run) {
@@ -75,7 +79,10 @@ export async function inspectVerifierInput(
     inputPath,
     sourceFormat: verifierInput.sourceFormat,
     protocol: vkRaw.protocol,
-    curve: vkRaw.curve,
+    curve:
+      typeof vkRaw.curve === "string" && vkRaw.curve.length <= MAX_JSON_NUMERIC_STRING_LENGTH
+        ? vkRaw.curve
+        : null,
     nPublic,
     language: lang,
     template,
@@ -89,7 +96,7 @@ export function formatDoctorReport(report) {
     `Input: ${report.inputPath}`,
     `Source format: ${report.sourceFormat}`,
     `Protocol: ${report.protocol}`,
-    `Curve: ${report.curve}`,
+    `Curve: ${report.curve ?? "unavailable"}`,
     `Public inputs: ${report.nPublic}`,
     `Language: ${report.language}`,
     `Template: ${report.template ?? "not found"}`,

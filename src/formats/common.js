@@ -10,21 +10,7 @@ import {
 } from "../limits.js";
 
 export const BLS12381_CURVE_NAME = "bls12381";
-
-export function normalizeBls12381CurveName(raw, field = "curve") {
-  if (typeof raw !== "string" || raw.trim() === "") {
-    throw new Error(`${field}: BLS12-381 curve metadata is required.`);
-  }
-
-  const normalized = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (normalized !== "bls12381") {
-    throw new Error(
-      `${field}: only BLS12-381 artifacts are supported for gnark/arkworks inputs (got '${raw}').`,
-    );
-  }
-
-  return BLS12381_CURVE_NAME;
-}
+export { normalizeTonBlsCurveName as normalizeBls12381CurveName } from "../limits.js";
 
 export function decimalString(value, field) {
   if (typeof value === "bigint") return value.toString();

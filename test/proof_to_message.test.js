@@ -102,6 +102,22 @@ test("proofToMessageBoc builds Groth16 Tolk and FunC internal messages", async (
   assert.equal(publicInputs.beginParse().loadUint(8), publicSignals.length);
 });
 
+test("Groth16 message conversion distinguishes zero from blank signals", async () => {
+  const { proofToMessageBoc } = await import("../src/proofMessages.js");
+  const { groth16 } = await makeProofs();
+  const encode = (signal) => proofToMessageBoc({
+    proof: groth16,
+    publicSignals: [signal],
+    protocol: "groth16",
+    lang: "tolk",
+  });
+
+  assert.equal(await encode("0"), await encode(0));
+  for (const value of ["", " "]) {
+    await assert.rejects(encode(value), /publicSignals\[0\].*integer/);
+  }
+});
+
 test("proofToMessageBoc rejects Groth16 proofs without curve metadata", async () => {
   const { proofToMessageBoc } = await import("../src/proofMessages.js");
   const { groth16, publicSignals } = await makeProofs();

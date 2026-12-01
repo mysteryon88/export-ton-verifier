@@ -86,6 +86,23 @@ test("doctor JSON blocks non-BLS TON verifier generation", async () => {
   });
 });
 
+test("doctor bounds reported curve metadata in text and JSON", async () => {
+  await withTempDir(async (tempDir) => {
+    const inputPath = path.join(tempDir, "verification_key.json");
+    await writeGroth16JsonVk(inputPath, "bls12381", 1);
+    const vk = JSON.parse(await fs.readFile(inputPath, "utf8"));
+    vk.curve = "x".repeat(1025);
+    await fs.writeFile(inputPath, JSON.stringify(vk));
+
+    const text = await runCliFailure(["doctor", inputPath]);
+    assert.match(text.stdout, /Curve: unavailable/);
+    const json = await runCliFailure(["doctor", inputPath, "--json"]);
+    const report = JSON.parse(json.stdout);
+    assert.equal(report.curve, null);
+    assert.match(report.checks.find((entry) => entry.name === "curve").message, /exceeds/);
+  });
+});
+
 test("doctor accepts flags before the input path", async () => {
   await withTempDir(async (tempDir) => {
     const inputPath = path.join(tempDir, "verification_key.json");

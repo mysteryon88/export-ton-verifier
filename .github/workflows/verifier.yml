@@ -1,0 +1,54 @@
+name: verifier-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node-and-acton:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .tmp/source
+    env:
+      TEMP: "${{ github.workspace }}/.tmp"
+      TMP: "${{ github.workspace }}/.tmp"
+      TMPDIR: "${{ github.workspace }}/.tmp"
+      NPM_CONFIG_CACHE: "${{ github.workspace }}/.tmp/npm-cache"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: .tmp/source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.1
+      - name: Install pinned npm
+        run: |
+          npm install --prefix "$GITHUB_WORKSPACE/.tmp/npm" --ignore-scripts --no-audit --no-fund npm@12.0.2
+          echo "$GITHUB_WORKSPACE/.tmp/npm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install pinned Circom and Acton
+        run: |
+          set -euo pipefail
+          tools="$GITHUB_WORKSPACE/.tmp/tools"
+          mkdir -p "$tools/bin" "$tools/acton"
+          curl -fsSL --retry 3 https://github.com/iden3/circom/releases/download/v2.2.3/circom-linux-amd64 -o "$tools/bin/circom"
+          curl -fsSL --retry 3 https://github.com/ton-blockchain/acton/releases/download/v1.2.1/acton-x86_64-unknown-linux-gnu.tar.gz -o "$tools/acton.tar.gz"
+          echo "85342c7ff332d948df7c0c50ecf201e6129349aef550ce873f3c811b79fe53a3  $tools/bin/circom" | sha256sum --check
+          echo "490d6763dcfe148e9c8346e3d56c398e950552d329a768b7e9168d4dd54afe3f  $tools/acton.tar.gz" | sha256sum --check
+          tar -xzf "$tools/acton.tar.gz" -C "$tools/acton"
+          acton=$(find "$tools/acton" -type f -name acton -print -quit)
+          install -m 755 "$acton" "$tools/bin/acton"
+          chmod +x "$tools/bin/circom"
+          "$tools/bin/acton" --version
+          "$tools/bin/circom" --version
+          echo "$tools/bin" >> "$GITHUB_PATH"
+      - run: |
+          test "$(npm --version)" = 12.0.2
+          npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: npm pack --dry-run --ignore-scripts
