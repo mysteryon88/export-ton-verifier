@@ -14,6 +14,8 @@ By default, the Tolk Groth16 template is generated as a flat contract without a 
 
 ## Installation
 
+Use Node.js 24.22.1, as specified by the package.
+
 ```bash
 npm install export-ton-verifier
 
@@ -112,10 +114,10 @@ Values such as the recipient, asset, amount, root, chain identifier, contract ad
 
 ## Development tests
 
-Use Node.js 24.22.1 and Acton 1.2.1-trunk with its bundled Tolk 1.5.0
+Use Node.js 24.22.1 and Acton 1.2.1 with its bundled Tolk
 compiler for the contract test suite. Compilation has also been checked with
 Tolk 1.4.2, but the runtime suite has not been run with that compiler.
-Check the compiler version with `acton doctor`. On Windows,
+Check the installed Acton release with `acton doctor`. CI uses npm 12.0.2. On Windows,
 install Acton in the default WSL
 distribution; the Tolk test runner uses WSL when no native `acton` is available.
 
@@ -142,7 +144,7 @@ npm ci
 npm test                # Node.js tests, then native Acton contract tests
 npm run test:node       # Generator, calldata, TypeScript wrappers, and FunC runtime
 npm run test:tolk       # Freshly generate contracts/fixtures, then run Acton
-node scripts/run-acton-tests.js --filter Groth16
+npm run test:tolk -- --filter Groth16
 ```
 
 Tolk execution tests live in `test/acton/tests/*.test.tolk`. They cover Groth16
